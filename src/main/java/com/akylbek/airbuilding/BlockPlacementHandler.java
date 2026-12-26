@@ -2,7 +2,6 @@ package com.akylbek.airbuilding;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -10,7 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = AirBuilding.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -30,15 +29,14 @@ public final class BlockPlacementHandler {
 
         Player player = event.getEntity();
         Level level = event.getLevel();
-        BlockPos target = findTarget(level, player, stack);
-        if (target == null) {
+
+        // The event is fired on both logical sides. Only the server changes the world.
+        if (level.isClientSide()) {
             return;
         }
 
-        event.setCancellationResult(InteractionResult.SUCCESS);
-        event.setCanceled(true);
-
-        if (level.isClientSide) {
+        BlockPos target = findTarget(level, player, stack);
+        if (target == null) {
             return;
         }
 
