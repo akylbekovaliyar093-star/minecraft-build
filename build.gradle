@@ -19,7 +19,6 @@ java {
 
 minecraft {
     mappings channel: 'official', version: minecraft_version
-    copyIdeResources = true
 
     runs {
         configureEach {
