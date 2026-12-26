@@ -22,17 +22,18 @@ minecraft {
 
     runs {
         configureEach {
-            workingDir = project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'info'
+            workingDir = layout.projectDirectory.dir('run')
+            systemProperty 'forge.logging.console.level', 'info'
             mods {
                 "${mod_id}" {
                     source sourceSets.main
                 }
             }
         }
-        client {}
-        server { args '--nogui' }
+        register('client')
+        register('server') {
+            args '--nogui'
+        }
     }
 }
 
