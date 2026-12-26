@@ -15,7 +15,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = AirBuilding.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class BlockPlacementHandler {
     private static final double MAX_DISTANCE = 5.0;
-    private static final double STEP = 0.1;
+    private static final double STEP = 0.05;
 
     private BlockPlacementHandler() {
     }
@@ -46,28 +46,39 @@ public final class BlockPlacementHandler {
         }
     }
 
+    /**
+     * Follow the player's view ray and choose the furthest air cell before
+     * the first solid block, or at the maximum reach if the ray stays in air.
+     * Only actual air is accepted, so grass, plants and other replaceable
+     * blocks are never silently overwritten.
+     */
     private static BlockPos findTarget(Level level, Player player, ItemStack stack) {
         Vec3 start = player.getEyePosition();
         Vec3 direction = player.getLookAngle();
+        BlockPos lastAir = null;
 
         for (double distance = 0.5; distance <= MAX_DISTANCE; distance += STEP) {
-            Vec3 point = start.add(direction.scale(distance));
-            BlockPos pos = BlockPos.containing(point);
+            BlockPos pos = BlockPos.containing(start.add(direction.scale(distance)));
 
             if (!level.isLoaded(pos)) {
-                return null;
+                break;
             }
-            if (!level.getBlockState(pos).canBeReplaced()) {
-                continue;
-            }
+
             if (player.getBoundingBox().intersects(new AABB(pos))) {
                 continue;
             }
-            if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, stack)) {
+
+            if (level.getBlockState(pos).isAir()) {
+                if (level.mayInteract(player, pos) && player.mayUseItemAt(pos, Direction.UP, stack)) {
+                    lastAir = pos;
+                }
                 continue;
             }
-            return pos;
+
+            // Stop at the first non-air block; do not replace it.
+            break;
         }
-        return null;
+
+        return lastAir;
     }
 }
