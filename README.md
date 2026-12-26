@@ -10,6 +10,18 @@ Hold any placeable block and right-click while looking into empty space. The mod
 - Survival consumes one block after a successful placement.
 - Blocks can be placed without a supporting block.
 - Normal block placement on existing blocks is unchanged.
+- Placement is processed by the logical server, so the result is synchronized to everyone in multiplayer.
+- Server protection checks are respected.
+
+## Multiplayer server installation
+
+For a Forge multiplayer server, install the same mod JAR in both places:
+
+1. Put the JAR in the server's `mods` folder.
+2. Put the same JAR in each player's client `mods` folder.
+3. Start the server and connect with Forge 1.21.11.
+
+Installing the mod only on the client is not sufficient. The server must have the mod so it can validate and place blocks authoritatively.
 
 ## Build
 
