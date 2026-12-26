@@ -1,7 +1,7 @@
 plugins {
     id 'java'
     id 'base'
-    id 'net.minecraftforge.gradle' version '[7.0,7.1)'
+    id 'net.minecraftforge.gradle' version '[7.0.23,8.0)'
 }
 
 version = mod_version
@@ -22,7 +22,7 @@ minecraft {
 
     runs {
         configureEach {
-            workingDir = layout.projectDirectory.dir('run')
+            workingDir.convention layout.projectDirectory.dir('run')
             systemProperty 'forge.logging.console.level', 'info'
             mods {
                 "${mod_id}" {
@@ -37,8 +37,15 @@ minecraft {
     }
 }
 
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
 }
 
 tasks.withType(JavaCompile).configureEach {
